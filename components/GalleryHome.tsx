@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from 'react';
 import Image from 'next/image';
 import HoloMosaic from './HoloMosaic';
 import ScrollExpand from './ScrollExpand';
@@ -200,7 +200,14 @@ function HeroHeadline() {
 }
 
 function SliceHeadline({ lines, className = '' }: { lines: string[]; className?: string }) {
-  return <h2 className={`art-headline ${className}`} aria-label={lines.join(' ')}>{lines.map((line, lineIndex) => <span className="headline-line" aria-hidden="true" key={`${line}-${lineIndex}`}>{[...line].map((letter, index) => <span className="headline-letter" data-letter={letter} style={{ '--hover-delay': `${(lines.slice(0, lineIndex).join('').length + index) * 9}ms` } as CSSProperties} key={`${letter}-${index}`}>{letter === ' ' ? '\u00a0' : letter}</span>)}</span>)}</h2>;
+  return <h2 className={`art-headline ${className}`} aria-label={lines.join(' ')}>{lines.map((line, lineIndex) => {
+    let offset = lines.slice(0, lineIndex).join('').length;
+    return <span className="headline-line" aria-hidden="true" key={`${line}-${lineIndex}`}>{line.split(' ').map((word, wordIndex) => {
+      const start = offset;
+      offset += word.length + 1;
+      return <Fragment key={`${word}-${wordIndex}`}>{wordIndex > 0 ? ' ' : null}<span className="headline-word">{[...word].map((letter, index) => <span className="headline-letter" data-letter={letter} style={{ '--hover-delay': `${(start + index) * 9}ms` } as CSSProperties} key={`${letter}-${index}`}>{letter}</span>)}</span></Fragment>;
+    })}</span>;
+  })}</h2>;
 }
 
 function Mosaic({ subtle = false }: { subtle?: boolean }) {
